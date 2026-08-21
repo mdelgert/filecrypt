@@ -40,6 +40,16 @@
         "title": "Manage Encryption Passwords"
       }
     ],
+    "configuration": {
+      "title": "File Encrypt/Decrypt",
+      "properties": {
+        "fileEncryptDecrypt.password": {
+          "type": "string",
+          "markdownDescription": "Encryption password for file operations (stored in user settings)",
+          "scope": "resource"
+        }
+      }
+    },
     "menus": {
       "explorer/context": [
         {

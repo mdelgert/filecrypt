@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 
-const PASSWORD_KEY = 'fileEncryptDecrypt.password';
+const PASSWORD_KEY = 'password';
 
 /**
  * Manages password storage using VSCode settings (settings.json)
