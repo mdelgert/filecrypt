@@ -26,6 +26,44 @@ A simple, secure VSCode extension for encrypting and decrypting files using AES-
 2. Package: `npx vsce package`
 3. Install from VSIX: VSCode → Extensions → "..." → Install from VSIX
 
+## Release and VSIX Lifecycle
+
+### Tag and publish a release VSIX
+
+This repo includes a GitHub Action that builds and attaches a `.vsix` to a GitHub Release when you push a `v*` tag.
+
+1. Ensure `main` contains the release-ready changes.
+2. Create and push a version tag:
+   - `git tag v0.1.1`
+   - `git push origin v0.1.1`
+3. On GitHub, open the new release/tag and download the generated `.vsix` from release assets.
+
+You can also run the workflow manually via **Actions → Build VSIX → Run workflow**.
+
+### Install VSIX in VSCode
+
+#### UI method
+1. Open VSCode.
+2. Go to Extensions (`Ctrl+Shift+X` / `Cmd+Shift+X`).
+3. Click `...` (top-right of Extensions panel).
+4. Select **Install from VSIX...**.
+5. Pick the downloaded `.vsix` file.
+
+#### Command line method
+- `code --install-extension .\file-encrypt-decrypt-0.1.1.vsix`
+
+### Uninstall the extension
+
+#### UI method
+1. Open Extensions view.
+2. Find **File Encrypt/Decrypt**.
+3. Click the gear icon.
+4. Click **Uninstall**.
+5. Reload VSCode if prompted.
+
+#### Command line method
+- `code --uninstall-extension filecrypt.file-encrypt-decrypt`
+
 ## Usage
 
 ### Setup: Configure Encryption Password
