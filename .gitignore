@@ -3,5 +3,7 @@ dist
 out
 *.vsix
 .DS_Store
+.vscode
 .vscode-test
 *.log
+verify.js
