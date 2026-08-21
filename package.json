@@ -47,6 +47,12 @@
           "type": "string",
           "markdownDescription": "Encryption password for file operations (stored in user settings)",
           "scope": "resource"
+        },
+        "fileEncryptDecrypt.encryptedFileExtension": {
+          "type": "string",
+          "default": ".enc",
+          "markdownDescription": "File extension for encrypted files (e.g., `.enc`, `.encrypted`, `.crypted`)",
+          "scope": "resource"
         }
       }
     },

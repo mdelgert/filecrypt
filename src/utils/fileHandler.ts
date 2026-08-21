@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
+import { getConfig } from './config';
 
 /**
  * Reads a file from disk
@@ -37,20 +38,22 @@ export async function writeFile(filePath: string, content: string | Buffer): Pro
 }
 
 /**
- * Gets the encryption file path (appends .encrypted extension)
+ * Gets the encryption file path (appends configured extension)
  */
 export function getEncryptedFilePath(originalPath: string): string {
-	return `${originalPath}.encrypted`;
+	const ext = getConfig().getEncryptedFileExtension();
+	return `${originalPath}${ext}`;
 }
 
 /**
- * Gets the decrypted file path (removes .encrypted extension)
+ * Gets the decrypted file path (removes configured extension)
  */
 export function getDecryptedFilePath(encryptedPath: string): string {
-	if (!encryptedPath.endsWith('.encrypted')) {
-		throw new Error('File does not have .encrypted extension');
+	const ext = getConfig().getEncryptedFileExtension();
+	if (!encryptedPath.endsWith(ext)) {
+		throw new Error(`File does not have ${ext} extension`);
 	}
-	return encryptedPath.slice(0, -'.encrypted'.length);
+	return encryptedPath.slice(0, -ext.length);
 }
 
 /**

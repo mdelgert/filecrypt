@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import { decrypt, parseEncryptedData } from '../encryption/encryptor';
 import { PasswordManager } from '../utils/passwordManager';
+import { getConfig } from '../utils/config';
 import {
 	getFilePath,
 	readFile,
@@ -29,9 +30,10 @@ export async function decryptFile(_context: vscode.ExtensionContext): Promise<vo
 					return;
 				}
 
-				// Check if file is encrypted
-				if (!filePath.endsWith('.encrypted')) {
-					vscode.window.showErrorMessage('File must have .encrypted extension');
+				// Check if file has encrypted extension
+				const ext = getConfig().getEncryptedFileExtension();
+				if (!filePath.endsWith(ext)) {
+					vscode.window.showErrorMessage(`File must have ${ext} extension`);
 					return;
 				}
 

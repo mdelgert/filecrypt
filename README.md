@@ -7,6 +7,7 @@ A simple, secure VSCode extension for encrypting and decrypting files using AES-
 - **AES-256-GCM Encryption**: Industry-standard authenticated encryption
 - **Settings-Based Password**: Store password in VSCode settings.json for automatic use
 - **No Prompting**: Encrypt/decrypt files without password prompts when password is configured
+- **Configurable File Extension**: Choose your encrypted file extension (default: `.enc`, options: `.encrypted`, `.crypted`, etc.)
 - **Simple UI**: Integrated into command palette and file explorer context menu
 - **Progress Feedback**: Real-time progress notifications during encrypt/decrypt operations
 - **Error Handling**: User-friendly error messages and validation
@@ -150,16 +151,34 @@ This format is:
 
 ## Configuration
 
-### Settings
+### Password Setting
 
 The extension stores the encryption password in VSCode settings under the key `fileEncryptDecrypt.password`.
 
 To view or manually edit:
 1. Press `Ctrl+,` (Windows/Linux) or `Cmd+,` (macOS) to open Settings
-2. Search for "fileEncryptDecrypt"
-3. You will see the `fileEncryptDecrypt.password` setting (if configured)
+2. Search for "fileEncryptDecrypt.password"
+3. You will see the password setting (if configured)
 
 **Note**: The password is stored in plaintext in your local settings.json. Protect your machine access accordingly.
+
+### Encrypted File Extension
+
+The encrypted file extension is configurable via `fileEncryptDecrypt.encryptedFileExtension` setting:
+
+**Default**: `.enc`
+
+**To customize**:
+1. Press `Ctrl+,` (Windows/Linux) or `Cmd+,` (macOS)
+2. Search for `fileEncryptDecrypt.encryptedFileExtension`
+3. Enter your preferred extension (e.g., `.encrypted`, `.crypted`, `.vault`)
+
+**Examples**:
+- `.enc` (default) → `file.txt.enc`
+- `.encrypted` → `file.txt.encrypted`
+- `.crypted` → `file.txt.crypted`
+
+For detailed information, see `FILE_EXTENSION_CONFIG.md`
 
 ### Password Scope
 
