@@ -92,19 +92,9 @@ export async function decryptFile(_context: vscode.ExtensionContext): Promise<vo
 					`File decrypted successfully: ${path.basename(decryptedFilePath)}`
 				);
 
-				// Optionally open decrypted file
-				const openFile = await vscode.window.showQuickPick(
-					['Yes', 'No'],
-					{
-						title: 'Open decrypted file?',
-						canPickMany: false,
-					}
-				);
-
-				if (openFile === 'Yes') {
-					const document = await vscode.workspace.openTextDocument(decryptedFilePath);
-					await vscode.window.showTextDocument(document);
-				}
+				// Automatically open decrypted file
+				const document = await vscode.workspace.openTextDocument(decryptedFilePath);
+				await vscode.window.showTextDocument(document);
 			}
 		);
 	} catch (error) {
