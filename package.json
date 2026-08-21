@@ -1,0 +1,107 @@
+{
+  "name": "file-encrypt-decrypt",
+  "displayName": "File Encrypt/Decrypt",
+  "description": "Encrypt and decrypt files using AES-256-GCM with password protection",
+  "version": "0.1.0",
+  "publisher": "filecrypt",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Security",
+    "Utilities"
+  ],
+  "keywords": [
+    "encryption",
+    "decryption",
+    "security",
+    "crypto",
+    "AES",
+    "file-encryption"
+  ],
+  "activationEvents": [
+    "onCommand:fileEncryptDecrypt.encryptFile",
+    "onCommand:fileEncryptDecrypt.decryptFile",
+    "onCommand:fileEncryptDecrypt.managePasswords"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "fileEncryptDecrypt.encryptFile",
+        "title": "Encrypt File"
+      },
+      {
+        "command": "fileEncryptDecrypt.decryptFile",
+        "title": "Decrypt File"
+      },
+      {
+        "command": "fileEncryptDecrypt.managePasswords",
+        "title": "Manage Encryption Passwords"
+      }
+    ],
+    "configuration": {
+      "title": "File Encrypt/Decrypt",
+      "properties": {
+        "fileEncryptDecrypt.password": {
+          "type": "string",
+          "markdownDescription": "Encryption password for file operations (stored in user settings)",
+          "scope": "resource"
+        },
+        "fileEncryptDecrypt.encryptedFileExtension": {
+          "type": "string",
+          "default": ".enc",
+          "markdownDescription": "File extension for encrypted files (e.g., `.enc`, `.encrypted`, `.crypted`)",
+          "scope": "resource"
+        }
+      }
+    },
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "fileEncryptDecrypt.encryptFile",
+          "group": "1_modification",
+          "when": "!explorerResourceIsFolder"
+        },
+        {
+          "command": "fileEncryptDecrypt.decryptFile",
+          "group": "1_modification",
+          "when": "!explorerResourceIsFolder"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "fileEncryptDecrypt.encryptFile",
+          "group": "1_modification"
+        },
+        {
+          "command": "fileEncryptDecrypt.decryptFile",
+          "group": "1_modification"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run esbuild-base -- --minify",
+    "esbuild-base": "esbuild ./src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --platform=node --target=node18",
+    "esbuild": "npm run esbuild-base -- --sourcemap",
+    "esbuild-watch": "npm run esbuild-base -- --sourcemap --watch",
+    "test": "node ./out/test/runTest.js",
+    "pretest": "npm run compile-tests",
+    "compile-tests": "tsc -p . --outDir out",
+    "lint": "eslint src --ext ts",
+    "lint:fix": "eslint src --ext ts --fix"
+  },
+  "devDependencies": {
+    "@types/glob": "^8.1.0",
+    "@types/mocha": "^10.0.0",
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.90.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "esbuild": "^0.19.0",
+    "eslint": "^8.0.0",
+    "mocha": "^10.0.0",
+    "typescript": "^5.0.0"
+  }
+}
