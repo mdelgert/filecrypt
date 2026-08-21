@@ -12,7 +12,7 @@ import {
 	fileExists,
 } from '../utils/fileHandler';
 
-export async function encryptFile(context: vscode.ExtensionContext): Promise<void> {
+export async function encryptFile(_context: vscode.ExtensionContext): Promise<void> {
 	try {
 		// Show progress
 		await vscode.window.withProgress(
@@ -53,16 +53,14 @@ export async function encryptFile(context: vscode.ExtensionContext): Promise<voi
 
 				progress.report({ increment: 30 });
 
-				// Get password
-				const passwordManager = new PasswordManager(context.secrets);
-				const password = await passwordManager.getPasswordWithFallback(
-					'Encrypt File',
-					'Enter password to encrypt the file:',
-					true
-				);
+				// Get password from settings
+				const config = vscode.workspace.getConfiguration('fileEncryptDecrypt');
+				const passwordManager = new PasswordManager(config);
+				const password = await passwordManager.getPassword();
 
+				// If no password in settings, prompt user to set one
 				if (!password) {
-					vscode.window.showInformationMessage('Encryption cancelled');
+					vscode.window.showWarningMessage('No encryption password set. Use "Manage Encryption Password" command to set one.');
 					return;
 				}
 

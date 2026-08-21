@@ -5,7 +5,8 @@ A simple, secure VSCode extension for encrypting and decrypting files using AES-
 ## Features
 
 - **AES-256-GCM Encryption**: Industry-standard authenticated encryption
-- **Password-Protected**: Secure password management using VSCode's SecretStorage API (OS credential manager)
+- **Settings-Based Password**: Store password in VSCode settings.json for automatic use
+- **No Prompting**: Encrypt/decrypt files without password prompts when password is configured
 - **Simple UI**: Integrated into command palette and file explorer context menu
 - **Progress Feedback**: Real-time progress notifications during encrypt/decrypt operations
 - **Error Handling**: User-friendly error messages and validation
@@ -26,50 +27,63 @@ A simple, secure VSCode extension for encrypting and decrypting files using AES-
 
 ## Usage
 
+### Setup: Configure Encryption Password
+
+**Before you can encrypt or decrypt files, you must set an encryption password:**
+
+1. Press `Ctrl+Shift+P` (Windows/Linux) or `Cmd+Shift+P` (macOS)
+2. Type "Manage Encryption Password"
+3. Select "Set/Update password"
+4. Enter your encryption password
+5. Password is saved to your VSCode settings.json (global scope)
+
 ### Encrypt a File
 
+Once password is configured:
+
 1. **Via Command Palette**:
-   - Press `Ctrl+Shift+P` (Windows/Linux) or `Cmd+Shift+P` (macOS)
+   - Press `Ctrl+Shift+P` / `Cmd+Shift+P`
    - Type "Encrypt File"
    - Select the file to encrypt
-   - Enter a strong password
-   - Optionally save password for future use
+   - File is encrypted automatically using configured password
 
 2. **Via File Explorer**:
    - Right-click any file in the Explorer
    - Select "Encrypt File"
-   - Follow the prompts
+   - File is encrypted automatically
 
 3. **Via Editor**:
    - Right-click in any open editor
    - Select "Encrypt File"
-   - Follow the prompts
+   - File is encrypted automatically
 
 **Output**: Creates a `.encrypted` file in the same directory as the original file.
 
 ### Decrypt a File
 
+Once password is configured:
+
 1. **Via Command Palette**:
    - Press `Ctrl+Shift+P` / `Cmd+Shift+P`
    - Type "Decrypt File"
    - Select an `.encrypted` file
-   - Enter the correct password
-   - Optionally open the decrypted file
+   - File is decrypted automatically using configured password
+   - Optionally open the decrypted file in the editor
 
 2. **Via File Explorer**:
    - Right-click any `.encrypted` file
    - Select "Decrypt File"
-   - Follow the prompts
+   - File is decrypted automatically
 
 **Output**: Creates a file without the `.encrypted` extension in the same directory.
 
-### Manage Passwords
+### Manage Encryption Password
 
 1. Press `Ctrl+Shift+P` / `Cmd+Shift+P`
-2. Type "Manage Encryption Passwords"
+2. Type "Manage Encryption Password"
 3. Choose:
-   - **Set/Update password**: Save a new password securely
-   - **Clear stored password**: Remove the stored password
+   - **Set/Update password**: Save/change your encryption password
+   - **Clear password**: Remove the password from settings
 
 ## Security Considerations
 
@@ -77,16 +91,16 @@ A simple, secure VSCode extension for encrypting and decrypting files using AES-
 - **AES-256-GCM**: Authenticated encryption resistant to tampering
 - **PBKDF2**: Key derivation with 100,000 iterations (salt-based)
 - **Random IV & Salt**: Cryptographically random, unique per encryption
-- **Secure Storage**: Passwords stored in OS credential manager (Windows Credential Manager, macOS Keychain, Linux pass/libsecret)
+- **Settings Storage**: Password stored in VSCode settings.json for easy management
 
 ### User Responsibilities
 - **Strong Passwords**: Use long, random passwords (12+ characters, mixed case, numbers, symbols)
-- **Password Backup**: Write down passwords securely; losing them means losing access to encrypted files
+- **Settings Security**: Protect your VSCode settings.json file and machine access
 - **Original Files**: Keep backups of original files; encrypted files are the primary data
 - **Sharing**: Share encrypted files safely; password should be transmitted via secure channel separately
 
 ### Limitations
-- Passwords are not persisted beyond VSCode's session without using "Remember password"
+- Password is stored in plaintext in settings.json (accessible to anyone with machine access)
 - No key recovery mechanism if password is lost
 - Large files (>500 MB) may cause temporary UI freeze during encryption
 
@@ -111,9 +125,14 @@ This format is:
 
 ## Troubleshooting
 
+### "No encryption password set. Use 'Manage Encryption Password' command to set one."
+- You must configure a password before encrypting or decrypting files
+- Use "Manage Encryption Password" command to set a password
+- Password is stored in VSCode settings.json (accessible globally across your workspace)
+
 ### "Decryption failed: incorrect password or corrupted data"
-- Verify you're entering the correct password
-- Check that the `.encrypted` file hasn't been modified
+- Verify the password in settings matches the one used to encrypt
+- Check that the `.encrypted` file hasn't been modified or corrupted
 - Confirm the file was encrypted with this extension
 
 ### "File is too large (max 500 MB)"
@@ -125,9 +144,27 @@ This format is:
 - Check that the file hasn't been corrupted or partially downloaded
 
 ### Password not saving
-- Verify VSCode has permission to access OS credential storage
-- Check that SecretStorage is supported on your system
-- Try "Manage Encryption Passwords" → "Set/Update password"
+- Ensure you're using "Manage Encryption Password" command to set the password
+- The password is saved to your VSCode user settings.json (global scope)
+- You can view/edit the password in VSCode settings: Press Ctrl+, (Cmd+,), search for "fileEncryptDecrypt"
+
+## Configuration
+
+### Settings
+
+The extension stores the encryption password in VSCode settings under the key `fileEncryptDecrypt.password`.
+
+To view or manually edit:
+1. Press `Ctrl+,` (Windows/Linux) or `Cmd+,` (macOS) to open Settings
+2. Search for "fileEncryptDecrypt"
+3. You will see the `fileEncryptDecrypt.password` setting (if configured)
+
+**Note**: The password is stored in plaintext in your local settings.json. Protect your machine access accordingly.
+
+### Password Scope
+
+- **User Settings** (Default): Password applies to all workspaces on your machine
+- **Workspace Settings** (Optional): You can set different passwords per workspace
 
 ## Architecture
 

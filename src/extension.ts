@@ -17,7 +17,7 @@ export function activate(context: vscode.ExtensionContext) {
 
 	const passwordsCommand = vscode.commands.registerCommand(
 		'fileEncryptDecrypt.managePasswords',
-		() => managePasswords(context)
+		() => managePasswords()
 	);
 
 	context.subscriptions.push(encryptCommand, decryptCommand, passwordsCommand);

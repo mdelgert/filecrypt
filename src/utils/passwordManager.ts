@@ -3,40 +3,64 @@ import * as vscode from 'vscode';
 const PASSWORD_KEY = 'fileEncryptDecrypt.password';
 
 /**
- * Manages secure password storage using VSCode's SecretStorage API
+ * Manages password storage using VSCode settings (settings.json)
  */
 export class PasswordManager {
-	constructor(private secretStorage: vscode.SecretStorage) {}
+	constructor(private config: vscode.WorkspaceConfiguration) {}
 
 	/**
-	 * Prompts user for a password with optional "Remember password" checkbox
+	 * Gets the password from settings
 	 */
-	async getPassword(title: string, promptMessage: string, showRememberOption = true): Promise<string | undefined> {
-		const options: vscode.InputBoxOptions = {
+	async getPassword(): Promise<string | undefined> {
+		return this.config.get<string>(PASSWORD_KEY);
+	}
+
+	/**
+	 * Checks if password is set
+	 */
+	async hasPassword(): Promise<boolean> {
+		const password = await this.getPassword();
+		return !!password;
+	}
+
+	/**
+	 * Saves password to settings
+	 */
+	async setPassword(password: string): Promise<void> {
+		await this.config.update(PASSWORD_KEY, password, vscode.ConfigurationTarget.Global);
+		vscode.window.showInformationMessage('Encryption password saved to settings');
+	}
+
+	/**
+	 * Clears the password from settings
+	 */
+	async clearPassword(): Promise<void> {
+		await this.config.update(PASSWORD_KEY, undefined, vscode.ConfigurationTarget.Global);
+		vscode.window.showInformationMessage('Encryption password cleared');
+	}
+
+	/**
+	 * Prompts user to set a password
+	 */
+	async promptForPassword(title: string, promptMessage: string): Promise<string | undefined> {
+		const password = await vscode.window.showInputBox({
 			title,
 			prompt: promptMessage,
 			password: true,
 			ignoreFocusOut: true,
-		};
+		});
 
-		const password = await vscode.window.showInputBox(options);
-
-		if (password === undefined) {
-			return undefined;
-		}
-
-		// Optionally offer to save password
-		if (showRememberOption) {
-			const remember = await vscode.window.showQuickPick(
+		if (password) {
+			const save = await vscode.window.showQuickPick(
 				['Yes', 'No'],
 				{
-					title: 'Remember password for future use?',
+					title: 'Save password to settings for future use?',
 					canPickMany: false,
 				}
 			);
 
-			if (remember === 'Yes') {
-				await this.savePassword(password);
+			if (save === 'Yes') {
+				await this.setPassword(password);
 			}
 		}
 
@@ -44,69 +68,18 @@ export class PasswordManager {
 	}
 
 	/**
-	 * Gets the stored password from SecretStorage
-	 */
-	async getStoredPassword(): Promise<string | undefined> {
-		return this.secretStorage.get(PASSWORD_KEY);
-	}
-
-	/**
-	 * Saves password to SecretStorage (encrypted by VSCode)
-	 */
-	async savePassword(password: string): Promise<void> {
-		await this.secretStorage.store(PASSWORD_KEY, password);
-	}
-
-	/**
-	 * Clears the stored password
-	 */
-	async clearPassword(): Promise<void> {
-		await this.secretStorage.delete(PASSWORD_KEY);
-	}
-
-	/**
-	 * Gets password, first checking storage, then prompting user
-	 */
-	async getPasswordWithFallback(
-		title: string,
-		promptMessage: string,
-		allowStorageUse = true
-	): Promise<string | undefined> {
-		// Try to get stored password first
-		if (allowStorageUse) {
-			const stored = await this.getStoredPassword();
-			if (stored) {
-				const useStored = await vscode.window.showQuickPick(
-					['Use stored password', 'Enter new password'],
-					{
-						title: 'Encryption password',
-						canPickMany: false,
-					}
-				);
-
-				if (useStored === 'Use stored password') {
-					return stored;
-				}
-			}
-		}
-
-		// Prompt for new password
-		return this.getPassword(title, promptMessage, allowStorageUse);
-	}
-
-	/**
-	 * Shows password management UI (view/update/clear)
+	 * Shows password management UI
 	 */
 	async managePasswords(): Promise<void> {
-		const hasPassword = await this.getStoredPassword();
+		const hasPassword = await this.hasPassword();
 
 		const action = await vscode.window.showQuickPick(
 			[
 				'Set/Update password',
-				hasPassword ? 'Clear stored password' : undefined,
+				hasPassword ? 'Clear password' : undefined,
 			].filter(Boolean) as string[],
 			{
-				title: 'Manage Encryption Passwords',
+				title: 'Manage Encryption Password',
 				canPickMany: false,
 			}
 		);
@@ -116,19 +89,18 @@ export class PasswordManager {
 		}
 
 		if (action === 'Set/Update password') {
-			const newPassword = await this.getPassword(
-				'Set Encryption Password',
-				'Enter a strong password for file encryption:',
-				false
-			);
+			const password = await vscode.window.showInputBox({
+				title: 'Set Encryption Password',
+				prompt: 'Enter a strong password for file encryption:',
+				password: true,
+				ignoreFocusOut: true,
+			});
 
-			if (newPassword) {
-				await this.savePassword(newPassword);
-				vscode.window.showInformationMessage('Encryption password saved successfully');
+			if (password) {
+				await this.setPassword(password);
 			}
-		} else if (action === 'Clear stored password') {
+		} else if (action === 'Clear password') {
 			await this.clearPassword();
-			vscode.window.showInformationMessage('Encryption password cleared');
 		}
 	}
 }

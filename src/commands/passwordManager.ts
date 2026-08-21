@@ -1,9 +1,10 @@
 import * as vscode from 'vscode';
 import { PasswordManager } from '../utils/passwordManager';
 
-export async function managePasswords(context: vscode.ExtensionContext): Promise<void> {
+export async function managePasswords(): Promise<void> {
 	try {
-		const passwordManager = new PasswordManager(context.secrets);
+		const config = vscode.workspace.getConfiguration('fileEncryptDecrypt');
+		const passwordManager = new PasswordManager(config);
 		await passwordManager.managePasswords();
 	} catch (error) {
 		const errorMessage = error instanceof Error ? error.message : 'Unknown error';
